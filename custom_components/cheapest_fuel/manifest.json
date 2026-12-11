@@ -1,0 +1,14 @@
+{
+  "domain": "cheapest_fuel",
+  "name": "Cheapest Fuel",
+  "codeowners": ["@tc-fpv"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/tc-fpv/cheapest_fuel",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/tc-fpv/cheapest_fuel/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

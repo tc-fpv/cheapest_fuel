@@ -1,0 +1,31 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Fuel Finder credentials",
+        "description": "Enter the client ID and client secret for the UK government Fuel Finder service.",
+        "data": { "client_id": "Client ID", "client_secret": "Client secret" }
+      },
+      "stations": {
+        "title": "Choose your stations",
+        "description": "Stations within 5 miles of your Home Assistant home location. Tick the ones to compare.",
+        "data": { "stations": "Stations" }
+      }
+    },
+    "error": {
+      "invalid_auth": "The client ID or secret was rejected.",
+      "cannot_connect": "Could not reach the Fuel Finder service.",
+      "no_stations": "No stations were found within 5 miles of your home location."
+    },
+    "abort": { "single_instance_allowed": "Only one Cheapest Fuel instance is allowed." }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Choose your stations",
+        "data": { "stations": "Stations" }
+      }
+    },
+    "abort": { "cannot_connect": "Could not reach the Fuel Finder service." }
+  }
+}
