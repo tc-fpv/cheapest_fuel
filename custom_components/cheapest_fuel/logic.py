@@ -60,18 +60,36 @@ class Result:
     ok: bool
     price: float | None = None
     station: str | None = None
+    station_id: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
     last_updated: str | None = None
     incomplete: bool = True
     missing: tuple[str, ...] = ()
     reason: str | None = None  # why not ok: "no_e10_price" | "api_unreachable" | ...
 
 
+def station_locations(stations: list[dict[str, Any]], ids: set[str]) -> dict[str, tuple[float, float]]:
+    """Coordinates of the given station ids from the station list."""
+    out: dict[str, tuple[float, float]] = {}
+    for st in stations:
+        if st.get("node_id") in ids:
+            loc = st.get("location") or {}
+            lat, lon = _coord(loc.get("latitude")), _coord(loc.get("longitude"))
+            if lat is not None and lon is not None:
+                out[st["node_id"]] = (lat, lon)
+    return out
+
+
 def compute_cheapest(
-    prices: list[dict[str, Any]], watched_ids: list[str], fuel_type: str = "E10"
+    prices: list[dict[str, Any]],
+    watched_ids: list[str],
+    fuel_type: str = "E10",
+    locations: dict[str, tuple[float, float]] | None = None,
 ) -> Result:
     """Cheapest price among watched stations; missing ones flag incomplete data."""
     by_id = {p.get("node_id"): p for p in prices}
-    candidates: list[tuple[float, str, str | None]] = []
+    candidates: list[tuple[float, str, str | None, str]] = []
     missing: list[str] = []
     for sid in watched_ids:
         entry = by_id.get(sid)
@@ -87,14 +105,18 @@ def compute_cheapest(
         if price is None:
             missing.append((entry or {}).get("trading_name") or sid)
         else:
-            candidates.append((price, entry.get("trading_name") or sid, updated))
+            candidates.append((price, entry.get("trading_name") or sid, updated, sid))
     if not candidates:
         return Result(ok=False, incomplete=True, missing=tuple(missing), reason="no_e10_price")
-    price, name, updated = min(candidates, key=lambda c: c[0])
+    price, name, updated, sid = min(candidates, key=lambda c: c[0])
+    lat, lon = (locations or {}).get(sid, (None, None))
     return Result(
         ok=True,
         price=price,
         station=name,
+        station_id=sid,
+        latitude=lat,
+        longitude=lon,
         last_updated=updated,
         incomplete=bool(missing),
         missing=tuple(missing),

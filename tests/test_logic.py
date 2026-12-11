@@ -62,3 +62,14 @@ def test_zero_or_bad_price_treated_as_missing():
 def test_tie_is_deterministic_first_listed():
     r = compute_cheapest([px("a", 140.0), px("b", 140.0)], ["b", "a"])
     assert r.station == "Stn b"
+
+
+def test_cheapest_carries_coordinates():
+    locs = {"a": (53.1, -3.1), "b": (53.8, -3.0)}
+    r = compute_cheapest([px("a", 150.0), px("b", 140.0)], ["a", "b"], locations=locs)
+    assert r.station_id == "b" and (r.latitude, r.longitude) == (53.8, -3.0)
+
+
+def test_unknown_coordinates_are_none_not_error():
+    r = compute_cheapest([px("a", 150.0)], ["a"], locations={})
+    assert r.ok and r.latitude is None and r.longitude is None

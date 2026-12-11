@@ -87,6 +87,7 @@ class App:
         self.client, self.lat, self.lon, self.mode = client, lat, lon, mode
         self._stations: list | None = None
         self._stations_at = 0.0
+        self.locations: dict = {}
         self.selected: list[str] = (
             json.loads(SELECTION_FILE.read_text()) if SELECTION_FILE.exists() else []
         )
@@ -126,11 +127,12 @@ class App:
         if not self.selected:
             res_state, attrs, warn, missing = "Error", {"error_reason": "no stations selected"}, True, []
         else:
-            res = await async_refresh(self.client, self.selected)
+            res = await async_refresh(self.client, self.selected, self.locations)
             if res.ok:
                 res_state = res.price
                 attrs = {"unit": PRICE_UNIT, "fuel_type": FUEL_TYPE, "station": res.station,
-                         "price_last_updated": res.last_updated}
+                         "price_last_updated": res.last_updated,
+                         "latitude": res.latitude, "longitude": res.longitude}
             else:
                 res_state = STATE_ERROR
                 attrs = {"unit": PRICE_UNIT, "fuel_type": FUEL_TYPE, "error_reason": res.reason}

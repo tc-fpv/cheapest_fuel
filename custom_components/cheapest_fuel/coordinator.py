@@ -37,6 +37,9 @@ class CheapestFuelCoordinator(DataUpdateCoordinator[Result]):
         )
         self._client = client
         self._entry = entry
+        self._locations: dict[str, tuple[float, float]] = {}
 
     async def _async_update_data(self) -> Result:
-        return await async_refresh(self._client, watched_ids(self._entry))
+        return await async_refresh(
+            self._client, watched_ids(self._entry), self._locations
+        )

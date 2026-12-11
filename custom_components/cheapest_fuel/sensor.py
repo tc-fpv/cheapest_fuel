@@ -44,6 +44,8 @@ class CheapestPriceSensor(CoordinatorEntity[CheapestFuelCoordinator], SensorEnti
         if res and res.ok:
             attrs["station"] = res.station
             attrs["price_last_updated"] = res.last_updated
+            attrs["latitude"] = res.latitude
+            attrs["longitude"] = res.longitude
         else:
             attrs["error_reason"] = res.reason if res else "no_data"
         return attrs
